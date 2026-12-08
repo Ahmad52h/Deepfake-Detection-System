@@ -1,23 +1,28 @@
-#  Deepfake Video Detection System
+# Deepfake Detection System
 
-An End-to-End AI system designed to detect manipulated and deepfake videos. Built as a CIS project, it analyzes both spatial and temporal features of video frames to achieve high accuracy.
+A computer vision project with a Gradio interface for scoring videos as real or manipulated. The app samples frames, crops faces, and feeds a sequence of face crops to a trained TensorFlow/Keras model.
 
-##  Features
-* **Face Extraction:** Uses MTCNN to dynamically detect and crop faces from video frames.
-* **Spatial Analysis:** Utilizes an EfficientNet (CNN) architecture to analyze pixel-level distortions.
-* **Temporal Analysis:** Employs an LSTM (RNN) network to track sequence consistency and detect unnatural movements.
-* **User Interface:** A simple, interactive web app built with Gradio.
+## How it works
 
-* ##  Model Training & Data Pipeline
-Curious about how the AI was trained? Check out the [`Deepfake_Model_Training.ipynb`](Deepfake_Model_Training.ipynb) file! 
-This Google Colab notebook contains the complete training pipeline, showcasing:
-* **Data Preprocessing:** Handling large-scale video datasets and memory optimization strategies.
-* **Custom Architecture:** The exact code used to combine EfficientNet (CNN) and LSTM (RNN) using `TimeDistributed`.
-* **Fine-Tuning:** The step-by-step training process that achieved **93% accuracy** in detecting manipulated frames.
+1. **Sample the video.** OpenCV examines every third frame until the app collects 10 usable face crops.
+2. **Find faces.** MTCNN detects faces in sampled frames. The app resizes each crop to 224 × 224 pixels.
+3. **Score the sequence.** EfficientNetB0 extracts visual features from each crop, and an LSTM classifies the sequence. A model score of 0.5 or higher is labeled as manipulated.
 
-##  How to Run Locally
+## Run the demo
 
-**1. Clone the repository:**
 ```bash
-git clone [https://github.com/YourUsername/Deepfake-Detection-System.git](https://github.com/YourUsername/Deepfake-Detection-System.git)
+git clone https://github.com/Ahmad52h/Deepfake-Detection-System.git
 cd Deepfake-Detection-System
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Open the local URL printed by Gradio and upload a short video with a clearly visible face. The demo uses the bundled `cloud_deepfake_model_autosave.h5` checkpoint. It reports when it cannot collect enough valid crops.
+
+## Training and evaluation
+
+The [training notebook](Deepfake_Model_Training.ipynb) shows how videos were downloaded and processed, how face sequences were assembled, and how the model was trained and checkpointed. To run the Kaggle download cell in Colab, provide `KAGGLE_API_TOKEN` through Colab Secrets and enable notebook access to that secret.
+
+The output is a model prediction. Its score depends on the input video and the model’s training data.

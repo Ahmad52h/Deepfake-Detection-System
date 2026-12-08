@@ -5,10 +5,8 @@ import tensorflow as tf
 from mtcnn import MTCNN
 import os
 
-# --- 1. تحميل النظام الأساسي (العقل + العيون) ---
 print("⏳ Loading AI brain and detection tools...")
 try:
-    # تحميل العقل الذي دربناه
     model = tf.keras.models.load_model("cloud_deepfake_model_autosave.h5")
     # 💡 This is the line that was missing! (Defining the face detection tool)
     detector = MTCNN() 
@@ -41,20 +39,19 @@ def analyze_video(video_path, progress=gr.Progress()):
         if frame_count % 3 == 0:
             rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             try:
-                # استخدام الكاشف الذي عرفناه في الأعلى
                 results = detector.detect_faces(rgb_frame)
                 if results:
                     x, y, w, h = results[0]['box']
                     x, y = max(0, x), max(0, y)
                     face = frame[y:y+h, x:x+w]
                     
-                    if face.size > 0: # التأكد أن الوجه سليم
+                    if face.size > 0:
                         face_resized = cv2.resize(face, (224, 224))
-                        # 💡 أزلنا القسمة على 255، وحولناها لنفس النوع الذي تدرب عليه!
+                        # Keep the pixel range and data type used during training.
                         face_normalized = face_resized.astype(np.float16) 
                         frames.append(face_normalized)
             except Exception as e:
-                pass # تجاهل الإطارات المعطوبة بصمت
+                pass  # Skip unreadable frames.
                 
         frame_count += 1
     cap.release()
@@ -77,7 +74,6 @@ def analyze_video(video_path, progress=gr.Progress()):
     except Exception as e:
         return f"❌An internal error occurred in the decision-making process: {e}"
 
-# --- 3. تصميم الواجهة ---
 interface = gr.Interface(
     fn=analyze_video, 
     inputs=gr.Video(label="Upload or record the video here"), 
